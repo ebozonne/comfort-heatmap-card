@@ -20,7 +20,7 @@
 const CHC_VERSION = '0.1.0b1';
 console.info(`%c COMFORT-HEATMAP-CARD %c ${CHC_VERSION} `, 'color:#fff;background:#e57373;font-weight:700', 'color:#e57373;background:#fff');
 
-// Temperature colour scale (°C), same stops as the former Plotly card (-10 … 42 °C).
+// Temperature color scale (°C), same stops as the former Plotly card (-10 … 42 °C).
 const CHC_STOPS = [
   [-10, '#1a1a1a'], [-2.98, '#dcd0ff'], [3, '#ffffff'], [10.02, '#c1e8ff'],
   [15.01, '#8eb9f5'], [16.99, '#a1d6b2'], [20, '#fef3c7'], [25, '#ffb38a'],
@@ -79,7 +79,7 @@ const CHC_I18N = {
   en: {
     entity: 'Temperature sensor', title: 'Title', display: 'Display', orientation: 'Orientation', days: 'Days',
     height: 'Height', night_veil: 'Night veil', time_zone: 'Time zone',
-    heatmap: 'Heatmap', legend: 'Colour bar only', both: 'Heatmap + colour bar',
+    heatmap: 'Heatmap', legend: 'Color bar only', both: 'Heatmap + color bar',
     horizontal: 'Days as rows', vertical: 'Days as columns',
     server: 'Home Assistant time zone', browser: 'Device time zone',
   },

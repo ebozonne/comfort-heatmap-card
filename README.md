@@ -6,27 +6,17 @@
 
 **Read this in other languages:** [Français](README.fr.md) | [English](README.md)
 
-A Home Assistant card that shows a temperature sensor as a heatmap: one row per day, one column per hour, coloured by the hourly mean temperature. At a glance you see when a room is cold, when the heating starts, and how the nights go.
+A Home Assistant card that shows a temperature sensor as a heatmap: one row per day, one column per hour, colored by the hourly mean temperature. At a glance you see when a room is cold, when the heating starts, and how the nights go.
+
+![Comfort Heatmap Card](images/card.png)
 
 ## ✨ Features
 
-* **Local time of your Home Assistant**: days and hours follow the time zone of your Home Assistant installation, even when you look at the dashboard from abroad (option to use the device time zone instead).
-* **Night veil**: nights are shaded from the sun position at your home, with a smooth twilight.
-* **Sharp days**: each day is a clean row; values are blended along the hours only, never between days.
-* **Live**: the current hour shows the current value; the card refreshes on its own.
-* **Comfort at a glance**: room name and current temperature with a comfort emoji (🥶 🧣 😄 😎 🥵), bottom left.
-* **Day and night marks**: grey moon and sun above the heatmap, placed from today's sunrise, noon and sunset.
-* **Colour bar**: shown with the heatmap, alone (one legend for several cards), or hidden; values written inside the bar.
+* **A color scale made for felt temperature**: unlike a plain blue-to-red gradient, frost stays readable (grey and lilac below 0 °C), and the scale is richest where comfort is played out, between 10 and 30 °C: cool blues, a green to cream band around 17-20 °C, then orange and red as it gets too warm.
+* **Comfort at a glance**: room name and current temperature with a comfort emoji (🥶 🧣 😄 😎 🥵).
 * **Two layouts**: days as rows, or days as columns.
+* **Color bar**: with the heatmap, alone (one legend for several cards), or hidden.
 * **Visual editor**: every option can be set from the card editor, no YAML needed.
-* **Readable on any theme**: texts over the colours switch between dark and light automatically.
-* **Compact**: the heatmap fills the card, with day labels on the right and hours at the bottom.
-* **No dependency**: a single JavaScript file, no chart library.
-* **Dark/Light mode**: text follows your dashboard theme.
-
-## 🎬 Demo
-
-Download [demo.html](demo.html) with the `dist` folder and open it in a browser: simulated data, with a choice of time zone (Paris, Auckland, New York) and theme. No Home Assistant needed.
 
 ## 📥 Installation via HACS
 
@@ -46,10 +36,15 @@ Download [demo.html](demo.html) with the `dist` folder and open it in a browser:
 
 ## ⚙️ Card configuration
 
+Add a card from the dashboard (**Add card → Comfort Heatmap Card**) and set it in the visual editor, or use YAML:
+
+![Visual editor](images/card-config.png)
+
 ```yaml
 type: custom:comfort-heatmap-card
 entity: sensor.kitchen_temperature
 title: 🥐 Kitchen
+display: both
 grid_options:
   columns: full
 ```
@@ -58,22 +53,24 @@ grid_options:
 | --- | --- | --- |
 | `entity:` | `sensor.kitchen_temperature` | **REQUIRED**: temperature sensor with long-term statistics |
 | `title:` | `🥐 Kitchen` | **OPTIONAL**: title on the card (Default: sensor name) |
-| `days:` | `30` | **OPTIONAL**: number of days (rows), 1 to 90 (Default: 30) |
+| `display:` | `both` | **OPTIONAL**: `heatmap`, `legend` (color bar alone, no `entity` needed) or `both` (Default: heatmap) |
+| `orientation:` | `vertical` | **OPTIONAL**: `horizontal` (days as rows) or `vertical` (days as columns) (Default: horizontal) |
+| `days:` | `30` | **OPTIONAL**: number of days, 1 to 90 (Default: 30) |
 | `height:` | `200` | **OPTIONAL**: heatmap height in pixels (Default: 200) |
-| `orientation:` | `vertical` | **OPTIONAL**: `horizontal` (days as rows) or `vertical` (days as columns, hours from top to bottom) (Default: horizontal) |
 | `night_veil:` | `true` | **OPTIONAL**: shade the nights (Default: true) |
-| `display:` | `both` | **OPTIONAL**: `heatmap`, `legend` (colour bar alone, no `entity` needed) or `both` (Default: heatmap) |
 | `time_zone:` | `server` | **OPTIONAL**: `server` = Home Assistant time zone, `browser` = device time zone (Default: server) |
 
-## 🌡️ Colour scale
+## 🌡️ Color scale
 
 From −10 °C to 42 °C: dark grey and lilac for frost, white around 3 °C, blues up to 15 °C, green around 17 °C, cream at 20 °C, orange at 25 °C, red at 30 °C, brown then black for extreme heat.
 
 Comfort emoji: 🥶 below 18 °C, 🧣 below 20 °C, 😄 below 25 °C, 😎 below 28 °C, 🥵 above.
 
-## 🕒 How the time is handled
+## 📝 Notes
 
-Home Assistant stores statistics in UTC. The card converts each hour to the time zone of your Home Assistant installation, so the heatmap matches your clocks at home, whatever the time zone of the phone or computer you use. On the night clocks go back, the repeated hour is averaged; on the night clocks go forward, the missing hour stays empty.
+* **Local time**: days and hours follow the time zone of your Home Assistant installation, so the heatmap matches your clocks at home even when you look at it from abroad (`time_zone: browser` to use the device time zone instead). Statistics are stored in UTC and converted hour by hour; on the night clocks go back, the repeated hour is averaged, and on the night clocks go forward, the missing hour stays empty.
+* **Night veil**: nights are shaded from the sun position at your home (location of your Home Assistant), with a smooth twilight.
+* **Themes**: texts over the colors switch between dark and light to stay readable on any theme; axis labels follow your dashboard theme (dark or light).
 
 ## 📄 License
 
