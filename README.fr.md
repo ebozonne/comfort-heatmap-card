@@ -20,6 +20,14 @@ Une carte Home Assistant qui affiche un capteur de température en carte de chal
 
 ## 📥 Installation via HACS
 
+**En un clic :**
+
+[![Ouvrir votre instance Home Assistant et ouvrir un dépôt dans HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ebozonne&repository=comfort-heatmap-card&category=plugin)
+
+Téléchargez **Comfort Heatmap Card**, puis rechargez la page (Ctrl+F5, ou videz le cache dans l'application Companion).
+
+**À la main dans HACS :**
+
 1. Ouvrez **HACS** dans Home Assistant.
 2. Menu en haut à droite (les trois petits points) → **Dépôts personnalisés**.
 3. Ajoutez l'URL de ce dépôt : `https://github.com/ebozonne/comfort-heatmap-card`, type **Tableau de bord**.

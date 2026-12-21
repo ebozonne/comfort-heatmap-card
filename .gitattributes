@@ -1,0 +1,2 @@
+# Count the card (dist/) in the GitHub language statistics: it is the source, not a build output
+dist/** linguist-vendored=false linguist-generated=false

@@ -20,6 +20,14 @@ A Home Assistant card that shows a temperature sensor as a heatmap: one row per 
 
 ## 📥 Installation via HACS
 
+**One click:**
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ebozonne&repository=comfort-heatmap-card&category=plugin)
+
+Download **Comfort Heatmap Card**, then reload the page (Ctrl+F5, or clear the app cache in the Companion app).
+
+**Manually in HACS:**
+
 1. Open **HACS** in Home Assistant.
 2. Top-right menu (three dots) → **Custom repositories**.
 3. Add the URL of this repository: `https://github.com/ebozonne/comfort-heatmap-card`, type **Dashboard**.
