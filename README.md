@@ -67,10 +67,28 @@ grid_options:
 | `height:` | `200` | **OPTIONAL**: heatmap height in pixels (Default: 200) |
 | `night_veil:` | `true` | **OPTIONAL**: shade the nights (Default: true) |
 | `time_zone:` | `server` | **OPTIONAL**: `server` = Home Assistant time zone, `browser` = device time zone (Default: server) |
+| `colors:` | `vivid` | **OPTIONAL**: `comfort` (soft colors), `vivid` (same hues, saturated) or your own scale, see below (Default: comfort) |
 
 ## 🌡️ Color scale
 
 From −10 °C to 42 °C: dark grey and lilac for frost, white around 3 °C, blues up to 15 °C, green around 17 °C, cream at 20 °C, orange at 25 °C, red at 30 °C, brown then black for extreme heat.
+
+The `vivid` scale keeps the same hues, saturated: purple for frost, bright blues, green, yellow at 20 °C, orange, then red.
+
+**Your own scale (YAML only):**
+
+```yaml
+type: custom:comfort-heatmap-card
+entity: sensor.kitchen_temperature
+display: both
+colors:
+  15: '#1e6fe0'
+  19: '#22b573'
+  22: '#ffd60a'
+  28: '#e8261c'
+```
+
+One line per temperature (°C), two or more, any order; colors blend in between and stay fixed beyond both ends. Keep the quotes: without them, YAML reads `#` as a comment. Color names (`'orange'`) work too. The color bar follows your scale.
 
 Comfort emoji: 🥶 below 18 °C, 🧣 below 20 °C, 😄 below 25 °C, 😎 below 28 °C, 🥵 above.
 

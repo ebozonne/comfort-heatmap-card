@@ -67,10 +67,28 @@ grid_options:
 | `height:` | `200` | **FACULTATIF** : hauteur de la carte de chaleur en pixels (défaut : 200) |
 | `night_veil:` | `true` | **FACULTATIF** : assombrir les nuits (défaut : true) |
 | `time_zone:` | `server` | **FACULTATIF** : `server` = fuseau de Home Assistant, `browser` = fuseau de l'appareil (défaut : server) |
+| `colors:` | `vivid` | **FACULTATIF** : `comfort` (couleurs douces), `vivid` (mêmes teintes, saturées) ou votre propre échelle, voir plus bas (défaut : comfort) |
 
 ## 🌡️ Échelle de couleurs
 
 De −10 °C à 42 °C : gris foncé et lilas pour le gel, blanc vers 3 °C, bleus jusqu'à 15 °C, vert vers 17 °C, crème à 20 °C, orange à 25 °C, rouge à 30 °C, brun puis noir pour les fortes chaleurs.
+
+L'échelle `vivid` garde les mêmes teintes, saturées : violet pour le gel, bleus vifs, vert, jaune à 20 °C, orange, puis rouge.
+
+**Votre propre échelle (en YAML seulement) :**
+
+```yaml
+type: custom:comfort-heatmap-card
+entity: sensor.cuisine_temperature
+display: both
+colors:
+  15: '#1e6fe0'
+  19: '#22b573'
+  22: '#ffd60a'
+  28: '#e8261c'
+```
+
+Une ligne par température (°C), au moins deux, dans n'importe quel ordre ; les couleurs se fondent entre elles et restent fixes au-delà des deux extrêmes. Gardez les guillemets : sans eux, YAML lit `#` comme un commentaire. Les noms de couleurs en anglais (`'orange'`) marchent aussi. La barre de couleurs suit votre échelle.
 
 Emoji de confort : 🥶 sous 18 °C, 🧣 sous 20 °C, 😄 sous 25 °C, 😎 sous 28 °C, 🥵 au-delà.
 

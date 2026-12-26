@@ -15,17 +15,43 @@
  * display: heatmap                      # optional: heatmap | legend | both
  * night_veil: true                      # optional, sun-based shading (default true)
  * time_zone: server                     # optional: server (default) | browser
+ * colors: comfort                       # optional: comfort (default) | vivid | your own scale:
+ *   10: '#1e6fe0'                       #   temperature: 'color', two or more, quotes needed
+ *   25: 'orange'
  */
 
-const CHC_VERSION = '0.1.0b1';
+const CHC_VERSION = '0.2.0b1';
 console.info(`%c COMFORT-HEATMAP-CARD %c ${CHC_VERSION} `, 'color:#fff;background:#e57373;font-weight:700', 'color:#e57373;background:#fff');
 
-// Temperature color scale (°C), same stops as the former Plotly card (-10 … 42 °C).
-const CHC_STOPS = [
-  [-10, '#1a1a1a'], [-2.98, '#dcd0ff'], [3, '#ffffff'], [10.02, '#c1e8ff'],
-  [15.01, '#8eb9f5'], [16.99, '#a1d6b2'], [20, '#fef3c7'], [25, '#ffb38a'],
-  [29.99, '#e57373'], [34.98, '#5e271a'], [42, '#000000'],
-].map(([t, hex]) => [t, [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))]);
+// Temperature color scales (°C).
+const CHC_SCALES = {
+  comfort: { // same stops as the former Plotly card
+    '-10': '#1a1a1a', '-2.98': '#dcd0ff', 3: '#ffffff', 10.02: '#c1e8ff', 15.01: '#8eb9f5', 16.99: '#a1d6b2',
+    20: '#fef3c7', 25: '#ffb38a', 29.99: '#e57373', 34.98: '#5e271a', 42: '#000000',
+  },
+  vivid: { // same hues, saturated
+    '-10': '#2b1055', '-3': '#7b5cff', 3: '#d8ecff', 10: '#38b6ff', 15: '#1e6fe0', 17: '#22b573',
+    20: '#ffd60a', 25: '#ff8c1a', 30: '#e8261c', 35: '#8e1b10', 42: '#2a0a05',
+  },
+};
+/** `colors` option (scale name or {temperature: color}) -> [[t, [r, g, b]], …] sorted by temperature. */
+const chcStops = (colors) => {
+  const fail = (why) => { throw new Error(`comfort-heatmap-card: "colors": ${why}`); };
+  const scale = typeof colors === 'string' ? Object.hasOwn(CHC_SCALES, colors) && CHC_SCALES[colors] : colors;
+  if (!scale || typeof scale !== 'object' || Array.isArray(scale)) fail("must be comfort, vivid or a list of temperature: 'color'");
+  const ctx = document.createElement('canvas').getContext('2d');
+  const stops = Object.entries(scale).map(([key, color]) => {
+    const t = Number(key);
+    if (!key.trim() || !Number.isFinite(t)) fail(`"${key}" is not a temperature`);
+    if (color == null) fail(`has no color at ${key} (put it in quotes: '#ff8c1a')`);
+    ctx.fillStyle = '#000000'; ctx.fillStyle = color; const hex = ctx.fillStyle;
+    ctx.fillStyle = '#ffffff'; ctx.fillStyle = color; // an unknown color leaves the previous one
+    if (hex !== ctx.fillStyle || !/^#[0-9a-f]{6}$/.test(hex)) fail(`"${color}" at ${key} is not a plain color`);
+    return [t, [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))];
+  }).sort((a, b) => a[0] - b[0]);
+  if (stops.length < 2 || stops.some(([t], i) => i && t === stops[i - 1][0])) fail('needs two or more different temperatures');
+  return stops;
+};
 
 const CHC_COMFORT = [[18, '🥶'], [20, '🧣'], [25, '😄'], [28, '😎'], [Infinity, '🥵']];
 const CHC_VEIL_MAX = 0.45;  // darkest night veil (alpha)
@@ -33,20 +59,19 @@ const CHC_VEIL_DAY = 6;     // sun elevation (°) above which there is no veil
 const CHC_VEIL_NIGHT = -12; // sun elevation (°) below which the veil is full
 const CHC_REFRESH_MS = 10 * 60 * 1000;
 const CHC_LEGEND_H = 18;    // colour bar height (px), numbers inside
-const CHC_LEGEND_TICKS = [-10, 0, 10, 20, 30, 40];
-const CHC_DEFAULTS = { days: 30, height: 200, orientation: 'horizontal', display: 'heatmap', night_veil: true, time_zone: 'server' };
+const CHC_DEFAULTS = { days: 30, height: 200, orientation: 'horizontal', display: 'heatmap', night_veil: true, time_zone: 'server', colors: 'comfort' };
 
-const chcColor = (t) => {
-  if (t <= CHC_STOPS[0][0]) return CHC_STOPS[0][1];
-  for (let i = 1; i < CHC_STOPS.length; i++) {
-    const [t1, c1] = CHC_STOPS[i];
+const chcColor = (stops, t) => {
+  if (t <= stops[0][0]) return stops[0][1];
+  for (let i = 1; i < stops.length; i++) {
+    const [t1, c1] = stops[i];
     if (t <= t1) {
-      const [t0, c0] = CHC_STOPS[i - 1];
+      const [t0, c0] = stops[i - 1];
       const f = (t - t0) / (t1 - t0);
       return c0.map((v, k) => v + (c1[k] - v) * f);
     }
   }
-  return CHC_STOPS[CHC_STOPS.length - 1][1];
+  return stops[stops.length - 1][1];
 };
 /** Relative luminance (0-1) of an [r, g, b] colour. */
 const chcLum = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
@@ -78,17 +103,19 @@ const chcVeil = (elev) => {
 const CHC_I18N = {
   en: {
     entity: 'Temperature sensor', title: 'Title', display: 'Display', orientation: 'Orientation', days: 'Days',
-    height: 'Height', night_veil: 'Night veil', time_zone: 'Time zone',
+    height: 'Height', night_veil: 'Night veil', time_zone: 'Time zone', colors: 'Colors',
     heatmap: 'Heatmap', legend: 'Color bar only', both: 'Heatmap + color bar',
     horizontal: 'Days as rows', vertical: 'Days as columns',
     server: 'Home Assistant time zone', browser: 'Device time zone',
+    comfort: 'Comfort (soft)', vivid: 'Vivid',
   },
   fr: {
     entity: 'Capteur de température', title: 'Titre', display: 'Affichage', orientation: 'Orientation', days: 'Jours',
-    height: 'Hauteur', night_veil: 'Voile de nuit', time_zone: 'Fuseau horaire',
+    height: 'Hauteur', night_veil: 'Voile de nuit', time_zone: 'Fuseau horaire', colors: 'Couleurs',
     heatmap: 'Carte de chaleur', legend: 'Barre de couleurs seule', both: 'Carte + barre de couleurs',
     horizontal: 'Jours en lignes', vertical: 'Jours en colonnes',
     server: 'Fuseau de Home Assistant', browser: "Fuseau de l'appareil",
+    comfort: 'Confort (doux)', vivid: 'Vives',
   },
 };
 const chcT = (hass, key) => {
@@ -104,6 +131,7 @@ class ComfortHeatmapCard extends HTMLElement {
     if (!c.entity && c.display !== 'legend') throw new Error('comfort-heatmap-card: "entity" is required');
     c.days = Math.max(1, Math.min(90, Number(c.days) || 30));
     c.height = Math.max(60, Number(c.height) || 200);
+    this._stops = chcStops(c.colors);
     const dataChanged = !this._config || this._config.entity !== c.entity || this._config.days !== c.days;
     this._config = c;
     if (c.display === 'legend') this._stats = [];
@@ -301,12 +329,12 @@ class ComfortHeatmapCard extends HTMLElement {
 
   /** Colour bar with the numbers inside (ink adapted to the colour under each number). */
   _drawLegend(ctx, dpr, y0, plotW, text) {
-    const t0 = CHC_STOPS[0][0], t1 = CHC_STOPS[CHC_STOPS.length - 1][0];
+    const stops = this._stops, t0 = stops[0][0], t1 = stops[stops.length - 1][0];
     const barY = y0 + 2, barH = CHC_LEGEND_H;
     const pw = Math.round(plotW * dpr), ph = Math.round(barH * dpr);
     const img = ctx.createImageData(pw, ph);
     for (let x = 0; x < pw; x++) {
-      const [r, g, b] = chcColor(t0 + ((x + 0.5) / pw) * (t1 - t0));
+      const [r, g, b] = chcColor(stops, t0 + ((x + 0.5) / pw) * (t1 - t0));
       for (let y = 0; y < ph; y++) img.data.set([r, g, b, 255], (y * pw + x) * 4);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -315,9 +343,10 @@ class ComfortHeatmapCard extends HTMLElement {
     ctx.font = '600 10px var(--paper-font-body1_-_font-family, sans-serif)';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
-    for (const t of CHC_LEGEND_TICKS) {
+    const step = [0.5, 1, 2, 5, 10, 20, 50, 100].find((d) => (t1 - t0) / d <= 7) || 200;
+    for (let t = Math.ceil(t0 / step) * step; t <= t1; t += step) {
       const x = Math.min(plotW - 9, Math.max(9, ((t - t0) / (t1 - t0)) * plotW));
-      ctx.fillStyle = chcInk(chcLum(chcColor(t))).color;
+      ctx.fillStyle = chcInk(chcLum(chcColor(stops, t))).color;
       ctx.fillText(`${t}`, x, barY + barH / 2 + 0.5);
     }
     ctx.fillStyle = text;
@@ -373,7 +402,7 @@ class ComfortHeatmapCard extends HTMLElement {
         const va = d.values[Math.max(0, a)], vb = d.values[Math.min(23, a + 1)];
         const v = va == null ? vb : vb == null ? va : va + (vb - va) * f;
         if (v == null) continue;
-        let [r, g, b] = chcColor(v);
+        let [r, g, b] = chcColor(this._stops, v);
         if (veil) {
           const al = chcVeil(chcSunElevation(tms, lat, lon));
           r *= 1 - al; g *= 1 - al; b *= 1 - al;
@@ -471,6 +500,8 @@ class ComfortHeatmapCardEditor extends HTMLElement {
     const legendOnly = (this._config.display || 'heatmap') === 'legend';
     return [
       { name: 'display', selector: { select: { mode: 'dropdown', options: opts(['heatmap', 'both', 'legend']) } } },
+      // a custom scale is edited in YAML: no field, and it is kept as is
+      ...(typeof (this._config.colors ?? 'comfort') === 'string' ? [{ name: 'colors', selector: { select: { mode: 'dropdown', options: opts(['comfort', 'vivid']) } } }] : []),
       ...(legendOnly ? [] : [
         { name: 'entity', required: true, selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
         { name: 'title', selector: { text: {} } },
