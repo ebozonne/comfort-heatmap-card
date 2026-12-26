@@ -20,7 +20,7 @@
  *   25: 'orange'
  */
 
-const CHC_VERSION = '0.2.0b1';
+const CHC_VERSION = '0.2.0';
 console.info(`%c COMFORT-HEATMAP-CARD %c ${CHC_VERSION} `, 'color:#fff;background:#e57373;font-weight:700', 'color:#e57373;background:#fff');
 
 // Temperature color scales (°C).

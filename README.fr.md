@@ -1,6 +1,5 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.2%2B-41BDF5.svg)
-![Statut](https://img.shields.io/badge/statut-b%C3%AAta-yellow.svg)
 
 # Comfort Heatmap Card
 
@@ -33,9 +32,6 @@ Téléchargez **Comfort Heatmap Card**, puis rechargez la page (Ctrl+F5, ou vide
 3. Ajoutez l'URL de ce dépôt : `https://github.com/ebozonne/comfort-heatmap-card`, type **Tableau de bord**.
 4. Cherchez **Comfort Heatmap Card** dans HACS et cliquez sur **Télécharger**.
 5. Rechargez la page (Ctrl+F5, ou videz le cache dans l'application Companion).
-
-> [!NOTE]
-> Tant que la carte est en bêta, activez les pré-versions de ce dépôt dans HACS pour voir les versions bêta.
 
 **À la main :** copiez `dist/comfort-heatmap-card.js` dans `/config/www/`, puis **Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource** : URL `/local/comfort-heatmap-card.js`, type **Module JavaScript**.
 
