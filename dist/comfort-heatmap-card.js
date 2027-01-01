@@ -20,7 +20,7 @@
  *   25: 'orange'
  */
 
-const CHC_VERSION = '0.2.0';
+const CHC_VERSION = '0.2.1';
 console.info(`%c COMFORT-HEATMAP-CARD %c ${CHC_VERSION} `, 'color:#fff;background:#e57373;font-weight:700', 'color:#e57373;background:#fff');
 
 // Temperature color scales (°C).
@@ -54,8 +54,8 @@ const chcStops = (colors) => {
 };
 
 const CHC_COMFORT = [[18, '🥶'], [20, '🧣'], [25, '😄'], [28, '😎'], [Infinity, '🥵']];
-const CHC_VEIL_MAX = 0.45;  // darkest night veil (alpha)
-const CHC_VEIL_DAY = 6;     // sun elevation (°) above which there is no veil
+const CHC_VEIL_MAX = 0.28;  // darkest night veil (alpha): light, so the colors stay readable at night
+const CHC_VEIL_DAY = 3;     // sun elevation (°) above which there is no veil
 const CHC_VEIL_NIGHT = -12; // sun elevation (°) below which the veil is full
 const CHC_REFRESH_MS = 10 * 60 * 1000;
 const CHC_LEGEND_H = 18;    // colour bar height (px), numbers inside
@@ -340,7 +340,7 @@ class ComfortHeatmapCard extends HTMLElement {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.putImageData(img, 0, Math.round(barY * dpr));
     ctx.scale(dpr, dpr);
-    ctx.font = '600 10px var(--paper-font-body1_-_font-family, sans-serif)';
+    ctx.font = `600 10px ${this._fontFamily()}`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     const step = [0.5, 1, 2, 5, 10, 20, 50, 100].find((d) => (t1 - t0) / d <= 7) || 200;
@@ -353,6 +353,9 @@ class ComfortHeatmapCard extends HTMLElement {
     ctx.textAlign = 'left';
     ctx.fillText('°C', plotW + 4, barY + barH / 2);
   }
+
+  /** Font family of the card, resolved: a canvas ignores a font that contains var(). */
+  _fontFamily() { return getComputedStyle(this._root).fontFamily || 'sans-serif'; }
 
   _draw() {
     if (!this._canvas || !this._hass || !this._stats) return;
@@ -422,20 +425,27 @@ class ComfortHeatmapCard extends HTMLElement {
     ctx.putImageData(img, 0, 0);
     this._inkLabel(img, pw, ph, dpr);
 
-    // Axes
+    // Axes. Hour labels sit at the exact hour, like the veil, the sun marks and the current time.
     ctx.scale(dpr, dpr);
     ctx.fillStyle = text;
-    const font = (px) => `${px}px var(--paper-font-body1_-_font-family, sans-serif)`;
+    const family = this._fontFamily();
+    const font = (px) => `${px}px ${family}`;
     const dayStep = (size, need) => Math.max(1, Math.ceil(need / size));
     if (!vertical) {
-      ctx.font = font(10); ctx.textBaseline = 'top'; ctx.textAlign = 'center';
-      for (let h = 0; h < 24; h += 3) ctx.fillText(`${h}h`, ((h + 0.5) / 24) * plotW, plotH + 3);
+      ctx.font = font(10); ctx.textBaseline = 'top';
+      for (let h = 0; h < 24; h += 3) {
+        ctx.textAlign = h ? 'center' : 'left'; // 0h would be cut by the card edge
+        ctx.fillText(`${h}h`, h ? (h / 24) * plotW : 2, plotH + 3);
+      }
       ctx.font = font(9); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       const rowH = plotH / n, step = dayStep(rowH, 10);
       days.forEach((d, di) => { if (!((n - 1 - di) % step)) ctx.fillText(d.label, plotW + 4, (di + 0.5) * rowH); });
     } else {
-      ctx.font = font(10); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-      for (let h = 0; h < 24; h += 3) ctx.fillText(`${h}h`, plotW + 4, ((h + 0.5) / 24) * plotH);
+      ctx.font = font(10); ctx.textAlign = 'left';
+      for (let h = 0; h < 24; h += 3) {
+        ctx.textBaseline = h ? 'middle' : 'top';
+        ctx.fillText(`${h}h`, plotW + 4, h ? (h / 24) * plotH : 2);
+      }
       ctx.font = font(9); ctx.textBaseline = 'top';
       const colW = plotW / n, step = dayStep(colW, 34);
       days.forEach((d, di) => {

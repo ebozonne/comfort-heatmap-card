@@ -1,4 +1,4 @@
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![Marketplace](https://img.shields.io/badge/Marketplace-custom-orange.svg)](https://www.home-assistant.io/integrations/marketplace/)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.2%2B-41BDF5.svg)
 
 # Comfort Heatmap Card
@@ -17,23 +17,28 @@ A Home Assistant card that shows a temperature sensor as a heatmap: one row per 
 * **Color bar**: with the heatmap, alone (one legend for several cards), or hidden.
 * **Visual editor**: every option can be set from the card editor, no YAML needed.
 
-## 📥 Installation via HACS
+<!-- ha-marketplace:exclude-start -->
 
-**One click:**
+## 📥 Installation
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ebozonne&repository=comfort-heatmap-card&category=plugin)
+**In one click**, from the Marketplace (formerly HACS) of Home Assistant:
 
-Download **Comfort Heatmap Card**, then reload the page (Ctrl+F5, or clear the app cache in the Companion app).
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ebozonne&repository=comfort-heatmap-card&category=plugin)
 
-**Manually in HACS:**
+**Install**, then reload the page (Ctrl+F5, or clear the app cache in the Companion app).
 
-1. Open **HACS** in Home Assistant.
-2. Top-right menu (three dots) → **Custom repositories**.
-3. Add the URL of this repository: `https://github.com/ebozonne/comfort-heatmap-card`, type **Dashboard**.
-4. Search for **Comfort Heatmap Card** in HACS and click **Download**.
-5. Reload the page (Ctrl+F5, or clear the app cache in the Companion app).
+**From the menus:**
+
+1. **Settings → Marketplace → Add from link** (a GitHub connection is required).
+2. Paste `https://github.com/ebozonne/comfort-heatmap-card`, then **Add**.
+3. Open **Comfort Heatmap Card**, then **Install**.
+4. Reload the page.
+
+Before Home Assistant 2026.11, in HACS: ⋮ → **Custom repositories**, type **Dashboard**, **Download**, then reload the page.
 
 **Manually:** copy `dist/comfort-heatmap-card.js` to `/config/www/`, then **Settings → Dashboards → ⋮ → Resources → Add resource**: URL `/local/comfort-heatmap-card.js`, type **JavaScript module**.
+
+<!-- ha-marketplace:exclude-end -->
 
 > [!NOTE]
 > The sensor needs long-term statistics: `state_class: measurement`, as most temperature sensors have.

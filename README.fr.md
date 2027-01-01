@@ -1,4 +1,4 @@
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![Marketplace](https://img.shields.io/badge/Marketplace-custom-orange.svg)](https://www.home-assistant.io/integrations/marketplace/)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.2%2B-41BDF5.svg)
 
 # Comfort Heatmap Card
@@ -7,7 +7,7 @@
 
 Une carte Home Assistant qui affiche un capteur de température en carte de chaleur : une ligne par jour, une colonne par heure, colorée selon la température moyenne de l'heure. D'un coup d'œil, on voit quand une pièce a froid, quand le chauffage démarre et comment se passent les nuits.
 
-![Comfort Heatmap Card](images/card.png)
+![Comfort Heatmap Card](images/card.fr.png)
 
 ## ✨ Fonctionnalités
 
@@ -17,23 +17,28 @@ Une carte Home Assistant qui affiche un capteur de température en carte de chal
 * **Barre de couleurs** : avec la carte, seule (une légende pour plusieurs cartes) ou masquée.
 * **Éditeur visuel** : toutes les options se règlent depuis l'éditeur de carte, sans YAML.
 
-## 📥 Installation via HACS
+<!-- ha-marketplace:exclude-start -->
 
-**En un clic :**
+## 📥 Installation
 
-[![Ouvrir votre instance Home Assistant et ouvrir un dépôt dans HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ebozonne&repository=comfort-heatmap-card&category=plugin)
+**En un clic**, depuis la Marketplace (ex-HACS) de Home Assistant :
 
-Téléchargez **Comfort Heatmap Card**, puis rechargez la page (Ctrl+F5, ou videz le cache dans l'application Companion).
+[![Ouvrir votre instance Home Assistant et ouvrir un dépôt dans la Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ebozonne&repository=comfort-heatmap-card&category=plugin)
 
-**À la main dans HACS :**
+**Installer**, puis rechargez la page (Ctrl+F5, ou videz le cache dans l'application Companion).
 
-1. Ouvrez **HACS** dans Home Assistant.
-2. Menu en haut à droite (les trois petits points) → **Dépôts personnalisés**.
-3. Ajoutez l'URL de ce dépôt : `https://github.com/ebozonne/comfort-heatmap-card`, type **Tableau de bord**.
-4. Cherchez **Comfort Heatmap Card** dans HACS et cliquez sur **Télécharger**.
-5. Rechargez la page (Ctrl+F5, ou videz le cache dans l'application Companion).
+**Par les menus :**
+
+1. **Paramètres → Marketplace → Ajouter grâce à un lien** (une connexion à GitHub est demandée).
+2. Collez `https://github.com/ebozonne/comfort-heatmap-card`, puis **Ajouter**.
+3. Ouvrez **Comfort Heatmap Card**, puis **Installer**.
+4. Rechargez la page.
+
+Avant Home Assistant 2026.11, dans HACS : ⋮ → **Dépôts personnalisés**, type **Tableau de bord**, **Télécharger**, puis rechargez la page.
 
 **À la main :** copiez `dist/comfort-heatmap-card.js` dans `/config/www/`, puis **Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource** : URL `/local/comfort-heatmap-card.js`, type **Module JavaScript**.
+
+<!-- ha-marketplace:exclude-end -->
 
 > [!NOTE]
 > Le capteur doit avoir des statistiques à long terme : `state_class: measurement`, comme la plupart des capteurs de température.
@@ -42,7 +47,7 @@ Téléchargez **Comfort Heatmap Card**, puis rechargez la page (Ctrl+F5, ou vide
 
 Ajoutez une carte depuis le tableau de bord (**Ajouter une carte → Comfort Heatmap Card**) et réglez-la dans l'éditeur visuel, ou en YAML :
 
-![Éditeur visuel](images/card-config.png)
+![Éditeur visuel](images/card-config.fr.png)
 
 ```yaml
 type: custom:comfort-heatmap-card
